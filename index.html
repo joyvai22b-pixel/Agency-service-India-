@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PSA Official</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap');
+        body { background: #f8fafc; font-family: 'Outfit', sans-serif; }
+        .service-card { background: white; border-radius: 20px; border: 1px solid #e2e8f0; transition: 0.3s; cursor: pointer; }
+        .service-card:active { transform: scale(0.95); }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; backdrop-filter: blur(8px); align-items: center; justify-content: center; }
+        .active-modal { display: flex !important; }
+        .chat-msg { max-width: 80%; padding: 12px; border-radius: 18px; font-size: 13px; font-weight: bold; margin-bottom: 8px; }
+        .u-msg { background: #002d72; color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .a-msg { background: #f1f5f9; color: #1e293b; align-self: flex-start; border-bottom-left-radius: 2px; }
+    </style>
+</head>
+<body class="pb-28">
+
+    <header class="sticky top-0 z-[100] bg-white border-b px-5 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="bg-blue-900 p-2 rounded-lg text-white"><i class="fas fa-briefcase"></i></div>
+            <div>
+                <h1 class="text-[10px] font-black text-blue-900 uppercase">Public Services Agency</h1>
+                <p class="text-[7px] font-bold text-gray-400">LIC: WB-10-0196452</p>
+            </div>
+        </div>
+        <div class="flex bg-gray-100 p-1 rounded-full text-[10px] font-bold">
+            <span class="px-3 py-1 bg-blue-900 text-white rounded-full">BN</span>
+            <span class="px-3 py-1 text-gray-400">EN</span>
+        </div>
+    </header>
+
+    <div class="p-5 grid grid-cols-2 gap-4" id="cat-grid"></div>
+
+    <div class="px-5 grid grid-cols-2 gap-4 mb-10">
+        <div onclick="openForm('Job', true)" class="service-card p-6 border-b-4 border-blue-900 flex flex-col items-center">
+            <i class="fas fa-id-card text-2xl text-blue-900 mb-2"></i>
+            <span class="text-[10px] font-black uppercase">চাকরির আবেদন</span>
+        </div>
+        <div onclick="openForm('Sell', true)" class="service-card p-6 border-b-4 border-orange-500 flex flex-col items-center">
+            <i class="fas fa-camera-retro text-2xl text-orange-600 mb-2"></i>
+            <span class="text-[10px] font-black uppercase">সেল লিস্টিং</span>
+        </div>
+    </div>
+
+    <div id="form-modal" class="modal p-6">
+        <div class="bg-white w-full max-w-sm rounded-[30px] p-8 relative">
+            <h4 id="f-title" class="text-sm font-black text-blue-900 mb-5 uppercase">আবেদন</h4>
+            <div class="space-y-4">
+                <input type="text" id="n" placeholder="আপনার নাম" class="w-full p-4 bg-gray-50 rounded-xl text-xs border">
+                <input type="number" id="p" placeholder="ফোন নম্বর" class="w-full p-4 bg-gray-50 rounded-xl text-xs border">
+                <textarea id="d" placeholder="বিস্তারিত বৃত্তান্ত লিখুন..." class="w-full p-4 bg-gray-50 rounded-xl text-xs border h-24"></textarea>
+                <div id="p-box" class="hidden p-4 border-2 border-dashed rounded-xl text-center bg-blue-50">
+                    <input type="file" id="f" class="text-[10px]">
+                </div>
+                <button onclick="submit()" class="w-full bg-blue-900 text-white py-4 rounded-xl font-black text-xs">সাবমিট</button>
+            </div>
+            <button onclick="closeModal()" class="absolute -top-10 right-0 text-white text-2xl"><i class="fas fa-times"></i></button>
+        </div>
+    </div>
+
+    <div id="chat-modal" class="modal p-6">
+        <div class="bg-white w-full max-w-sm rounded-[30px] flex flex-col h-[500px] overflow-hidden">
+            <div class="bg-blue-900 p-5 text-white flex justify-between">
+                <span class="font-bold text-xs">LIVE CHAT</span>
+                <button onclick="toggleChat()"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="chat-screen" class="flex-1 overflow-y-auto p-4 flex flex-col bg-gray-50"></div>
+            <div class="p-3 bg-white border-t flex gap-2">
+                <input type="file" id="c-f" class="hidden" onchange="sendChatMedia()">
+                <button onclick="document.getElementById('c-f').click()"><i class="fas fa-image text-blue-900"></i></button>
+                <input type="text" id="c-i" class="flex-1 bg-gray-100 p-2 rounded-lg text-xs outline-none">
+                <button onclick="sendChatText()"><i class="fas fa-paper-plane text-blue-900"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin-panel" class="hidden fixed inset-0 bg-white z-[2000] p-6 overflow-y-auto">
+        <div class="flex justify-between items-center border-b pb-4 mb-4">
+            <h2 class="font-black text-blue-900">MASTER ADMIN</h2>
+            <button onclick="location.reload()" class="text-red-500 font-bold">EXIT</button>
+        </div>
+        <div id="admin-feed" class="space-y-4"></div>
+    </div>
+
+    <nav class="fixed bottom-6 left-6 right-6 h-16 bg-white rounded-full shadow-2xl flex items-center justify-around border">
+        <button onclick="location.reload()" class="text-blue-900 text-xl"><i class="fas fa-home"></i></button>
+        <button onclick="toggleChat()" class="w-14 h-14 bg-blue-900 text-white rounded-full -mt-10 border-4 border-white flex items-center justify-center text-xl animate-bounce"><i class="fas fa-comment"></i></button>
+        <button onclick="adminEntry()" class="text-gray-400 text-xl"><i class="fas fa-user-shield"></i></button>
+    </nav>
+
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyATxne5IejhbvXQ4nRAI_ggfR1LzSrx1Fo",
+            authDomain: "sasta-bazaar-5a1f6.firebaseapp.com",
+            databaseURL: "https://sasta-bazaar-5a1f6-default-rtdb.firebaseio.com",
+            projectId: "sasta-bazaar-5a1f6",
+            storageBucket: "sasta-bazaar-5a1f6.firebasestorage.app",
+            messagingSenderId: "109171472455",
+            appId: "1:109171472455:web:e1a20952f4bcb56e0a5962"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        let uid = localStorage.getItem('psa_v3') || 'U' + Date.now();
+        localStorage.setItem('psa_v3', uid);
+        let curCat = ""; let upMode = false;
+
+        const cats = ["রুম রেন্ট", "প্রপার্টি সেল", "ড্রাইভার ভাড়া", "নার্স/আয়া", "বাড়ির লোক", "ইলেকট্রিশিয়ান", "প্লাম্বার", "রাজমিস্ত্রি", "মেকানিক", "সার্ভিসিং", "বাইক বুকিং", "গাড়ি বুকিং", "ডকুমেন্টস", "দেশি খাবার", "চাইনিজ খাবার", "শাক-সবজি", "প্রাইভেট সার্ভিস", "কেনাবেচা"];
+
+        function init() {
+            document.getElementById('cat-grid').innerHTML = cats.map(n => `
+                <div class="service-card p-5 text-center" onclick="openForm('${n}', false)">
+                    <p class="text-[10px] font-black text-blue-900 uppercase">${n}</p>
+                </div>
+            `).join('');
+        }
+
+        function openForm(c, u) { 
+            curCat = c; upMode = u; 
+            document.getElementById('f-title').innerText = c;
+            document.getElementById('form-modal').classList.add('active-modal');
+            document.getElementById('p-box').style.display = u ? 'block' : 'none';
+        }
+
+        function closeModal() { document.getElementById('form-modal').classList.remove('active-modal'); }
+
+        function submit() {
+            const name = document.getElementById('n').value;
+            const phone = document.getElementById('p').value;
+            const desc = document.getElementById('d').value;
+            if(!name || !phone) return alert("Fill data!");
+
+            if(upMode) {
+                const file = document.getElementById('f').files[0];
+                if(!file) return alert("Upload Photo!");
+                const r = new FileReader();
+                r.onload = (e) => {
+                    db.ref('entries').push({ cat: curCat, name, phone, desc, file: e.target.result, uid });
+                    alert("Done!"); closeModal();
+                };
+                r.readAsDataURL(file);
+            } else {
+                db.ref('entries').push({ cat: curCat, name, phone, desc, uid });
+                alert("Done!"); closeModal();
+            }
+        }
+
+        function toggleChat() { document.getElementById('chat-modal').classList.toggle('active-modal'); sync(); }
+        function sendChatText() {
+            const v = document.getElementById('c-i').value;
+            if(v) db.ref('chats/'+uid).push({ role:'user', msg:v, type:'text' });
+            document.getElementById('c-i').value = "";
+        }
+        function sendChatMedia() {
+            const f = document.getElementById('c-f').files[0];
+            const r = new FileReader();
+            r.onload = (e) => db.ref('chats/'+uid).push({ role:'user', msg:e.target.result, type:'img' });
+            r.readAsDataURL(f);
+        }
+        function sync() {
+            db.ref('chats/'+uid).on('value', snap => {
+                const s = document.getElementById('chat-screen'); s.innerHTML = "";
+                snap.forEach(c => {
+                    const d = c.val();
+                    s.innerHTML += `<div class="chat-msg ${d.role==='user'?'u-msg':'a-msg'}">${d.type==='img'?`<img src="${d.msg}" class="w-32 rounded">`:d.msg}</div>`;
+                });
+                s.scrollTop = s.scrollHeight;
+            });
+        }
+
+        function adminEntry() { if(prompt("PIN:") === "787648255") { document.getElementById('admin-panel').classList.remove('hidden'); loadAdmin(); } }
+        function loadAdmin() {
+            db.ref('entries').on('value', snap => {
+                const f = document.getElementById('admin-feed'); f.innerHTML = "";
+                snap.forEach(s => {
+                    const d = s.val();
+                    f.innerHTML += `<div class="bg-gray-50 p-4 rounded-xl border">
+                        <p class="font-bold text-blue-900">${d.cat} - ${d.name}</p>
+                        <p class="text-xs">${d.phone}</p>
+                        ${d.file?`<img src="${d.file}" class="w-full mt-2 rounded">`:''}
+                        <div class="flex gap-2 mt-2">
+                            <button onclick="adminReply('${d.uid}')" class="bg-blue-900 text-white px-3 py-1 text-xs rounded">Reply</button>
+                            <button onclick="db.ref('entries/${s.key}').remove()" class="bg-red-500 text-white px-3 py-1 text-xs rounded">Delete</button>
+                        </div>
+                    </div>`;
+                });
+            });
+        }
+        function adminReply(id) {
+            const m = prompt("Message:");
+            if(m) db.ref('chats/'+id).push({ role:'admin', msg:m, type:'text' });
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
